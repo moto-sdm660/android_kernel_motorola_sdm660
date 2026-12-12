@@ -1,6 +1,5 @@
 // Include required dtsi
 #include "../../sdm630.dtsi"
-#include "../../msm-pm660a.dtsi"
 #include "../moto-common.dtsi"
 #include "../external-codec.dtsi"
 #include "pinctrl.dtsi"
