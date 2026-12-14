@@ -3370,8 +3370,7 @@ static int ps_notify_callback(struct notifier_block *self,
 	bool present;
 	int retval;
 
-	if ((event == PSY_EVENT_PROP_ADDED ||
-		event == PSY_EVENT_PROP_CHANGED)
+	if ((event == PSY_EVENT_PROP_CHANGED)
 		&& psy && psy->desc->get_property &&
 		psy->desc->name &&
 		!strncmp(psy->desc->name, "usb", sizeof("usb"))
