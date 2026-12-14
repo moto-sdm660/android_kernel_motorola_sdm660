@@ -347,7 +347,7 @@ static irqreturn_t cyttsp_sar_eint_func(int irq, void *dev_id)
 	struct cyttsp_sar_platform_data *pdata = data->pdata;
 
 	disable_irq_nosync(gpio_to_irq(pdata->irq_gpio));
-	wake_lock_timeout(&data->cap_lock, msecs_to_jiffies(100));
+	__pm_wakeup_event(data->cap_lock, 100);
 	schedule_delayed_work(&data->eint_work, 0);
 
 	return IRQ_HANDLED;
@@ -1293,14 +1293,14 @@ static ssize_t cycapsense_calibrate_store(struct class *class,
 	return count;
 }
 
-static CLASS_ATTR(fw_update, 0660, cycapsense_fw_show, cycapsense_fw_store);
-static CLASS_ATTR(set_threshold, 0660, NULL, cycapsense_set_threshold_store);
-static CLASS_ATTR(reset, 0660, NULL, cycapsense_reset_store);
-static CLASS_ATTR(enable, 0660, cycapsense_enable_show, cycapsense_enable_store);
-static CLASS_ATTR(reg, 0660, cycapsense_reg_show, cycapsense_reg_store);
-static CLASS_ATTR(debug, 0660, NULL, cycapsense_debug_store);
-static CLASS_ATTR(fw_download_status, 0660, cycapsense_fw_download_status_show, NULL);
-static CLASS_ATTR(calibrate, 0660, NULL, cycapsense_calibrate_store);
+static struct class_attribute class_attr_fw_update = __ATTR(fw_update, 0660, cycapsense_fw_show, cycapsense_fw_store);
+static struct class_attribute class_attr_set_threshold = __ATTR(set_threshold, 0660, NULL, cycapsense_set_threshold_store);
+static struct class_attribute class_attr_reset = __ATTR(reset, 0660, NULL, cycapsense_reset_store);
+static struct class_attribute class_attr_enable = __ATTR(enable, 0660, cycapsense_enable_show, cycapsense_enable_store);
+static struct class_attribute class_attr_reg = __ATTR(reg, 0660, cycapsense_reg_show, cycapsense_reg_store);
+static struct class_attribute class_attr_debug = __ATTR(debug, 0660, NULL, cycapsense_debug_store);
+static struct class_attribute class_attr_fw_download_status = __ATTR(fw_download_status, 0660, cycapsense_fw_download_status_show, NULL);
+static struct class_attribute class_attr_calibrate = __ATTR(calibrate, 0660, NULL, cycapsense_calibrate_store);
 
 static void ps_notify_callback_work(struct work_struct *work)
 {
@@ -1340,7 +1340,7 @@ static int ps_notify_callback(struct notifier_block *self,
 	bool present;
 	int retval;
 
-	if ((event == PSY_EVENT_PROP_ADDED || event == PSY_EVENT_PROP_CHANGED)
+	if ((event == PSY_EVENT_PROP_CHANGED)
 			&& psy && psy->desc->get_property && psy->desc->name &&
 			!strncmp(psy->desc->name, "usb", sizeof("usb")) && data) {
 		dev = &data->client->dev;
@@ -1476,7 +1476,7 @@ static int cyttsp_sar_probe(struct i2c_client *client,
 
 	INIT_DELAYED_WORK(&data->eint_work, cyttsp_sar_eint_work);
 
-	wake_lock_init(&data->cap_lock, WAKE_LOCK_SUSPEND, "capsense wakelock");
+	data->cap_lock = wakeup_source_register(&client->dev, "capsense wakelock");
 
 	error = class_register(&capsense_class);
 	if (error < 0) {
@@ -1593,7 +1593,7 @@ static int cyttsp_sar_remove(struct i2c_client *client)
 	int i;
 
 	free_irq(client->irq, data);
-	wake_lock_destroy(&data->cap_lock);
+	wakeup_source_unregister(data->cap_lock);
 	for (i = 0; i < 4; i++) {
 		input_unregister_device(data->input_dev[i]);
 	}
