@@ -80,3 +80,4 @@ obj-$(CONFIG_TPS61280)		+= tps61280.o
 obj-y                           += qrc/
 obj-$(CONFIG_KINECTICS_XR_NORDIC) += kxrctrl/
 obj-$(CONFIG_MOTO_UTAGS)		+= utag/
+obj-$(CONFIG_CAPSENSE_CYPRESS)	+= cypress/

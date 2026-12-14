@@ -657,6 +657,7 @@ config TPS61280
 	  any pm/regulator/thermal framework registration.
 source "drivers/misc/qrc/Kconfig"
 source "drivers/misc/utag/Kconfig"
+source "drivers/misc/cypress/Kconfig"
 endmenu
 
 config OKL4_USER_VIPC
